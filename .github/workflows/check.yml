@@ -1,0 +1,97 @@
+name: Check a page
+run-name: Check ${{ inputs.url }}
+
+# Run by hand only. Everything here, including screenshots, is public.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Public https page to open
+        required: true
+        type: string
+      taps:
+        description: "Optional: link or button text, separated by | (css=selector also works)"
+        type: string
+        default: ""
+      wait:
+        description: Seconds to wait before each screenshot (1-60)
+        type: string
+        default: "10"
+      targets:
+        description: Which devices
+        type: choice
+        options: [all, apple, android]
+        default: all
+
+permissions:
+  contents: read
+
+env:
+  URL: ${{ inputs.url }}
+  TAPS: ${{ inputs.taps }}
+  WAIT: ${{ inputs.wait }}
+
+jobs:
+  apple:
+    if: inputs.targets != 'android'
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [iphone, ipad, mac-safari]
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install test libraries
+        run: python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt
+      - name: Start the simulator driver
+        if: matrix.target != 'mac-safari'
+        run: |
+          npm install -g appium
+          appium driver install xcuitest
+          appium > appium.log 2>&1 &
+      - name: Allow Safari to be driven
+        if: matrix.target == 'mac-safari'
+        run: sudo safaridriver --enable
+      - name: Check the page
+        run: .venv/bin/python run.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ${{ matrix.target }}
+          path: out/
+          retention-days: 14
+
+  android:
+    if: inputs.targets != 'apple'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TARGET: android
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install test libraries
+        run: |
+          python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt
+          npm install -g appium
+          appium driver install uiautomator2
+      - name: Check the page
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: appium --allow-insecure uiautomator2:chromedriver_autodownload > appium.log 2>&1 & .venv/bin/python run.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: android
+          path: out/
+          retention-days: 14
