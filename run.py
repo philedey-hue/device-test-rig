@@ -88,6 +88,7 @@ def make_driver(target):
             "appium:nativeWebScreenshot": True,     # what the screen shows, not what the page thinks it drew
             "appium:wdaLaunchTimeout": 600000,
             "appium:simulatorStartupTimeout": 600000,   # a first boot on a hosted runner can pass the 2 minute default
+            "appium:webviewConnectTimeout": 120000,     # Safari can take far longer than the few seconds allowed by default
             "appium:newCommandTimeout": 300,
         })
         return webdriver.Remote(APPIUM, options=options), "%s, iOS %s (simulator)" % (name, version), "safariConsole"
