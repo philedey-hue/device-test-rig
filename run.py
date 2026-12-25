@@ -87,6 +87,7 @@ def make_driver(target):
             "appium:nativeWebTap": True,            # a real touch, not a scripted click
             "appium:nativeWebScreenshot": True,     # what the screen shows, not what the page thinks it drew
             "appium:wdaLaunchTimeout": 600000,
+            "appium:simulatorStartupTimeout": 600000,   # a first boot on a hosted runner can pass the 2 minute default
             "appium:newCommandTimeout": 300,
         })
         return webdriver.Remote(APPIUM, options=options), "%s, iOS %s (simulator)" % (name, version), "safariConsole"
