@@ -46,17 +46,24 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install test libraries
         run: python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt
+      - name: Boot the simulator
+        if: matrix.target != 'mac-safari'
+        run: .venv/bin/python run.py --boot
       - name: Start the simulator driver
         if: matrix.target != 'mac-safari'
         run: |
           npm install -g appium
           appium driver install xcuitest
-          appium > appium.log 2>&1 &
+          appium driver run xcuitest build-wda || echo "no prebuild; the first session will build it"
+          appium --keep-alive-timeout 1800 > appium.log 2>&1 &
       - name: Allow Safari to be driven
         if: matrix.target == 'mac-safari'
         run: sudo safaridriver --enable
       - name: Check the page
         run: .venv/bin/python run.py
+      - name: Keep the driver log with the results
+        if: always()
+        run: mkdir -p out && cp appium.log out/ 2>/dev/null || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

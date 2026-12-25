@@ -104,6 +104,11 @@ def make_driver(target):
 
 
 def main():
+    if sys.argv[1:] == ["--boot"]:  # its own step: a first boot can take many minutes
+        udid, name, version = simulator("iPhone" if os.environ["TARGET"] == "iphone" else "iPad")
+        print("Booting %s, iOS %s" % (name, version), flush=True)
+        subprocess.run(["xcrun", "simctl", "bootstatus", udid, "-b"], check=True, timeout=900)
+        return
     target = os.environ["TARGET"]
     url = os.environ["URL"].strip()
     taps = [t.strip() for t in os.environ.get("TAPS", "").split("|") if t.strip()]
