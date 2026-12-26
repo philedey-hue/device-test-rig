@@ -100,6 +100,8 @@ def make_driver(target):
         "appium:nativeWebScreenshot": True,
         "appium:newCommandTimeout": 300,
         "goog:loggingPrefs": {"browser": "ALL"},
+        # without this the emulator can show <canvas> pictures as solid black (26 Dec 2026)
+        "goog:chromeOptions": {"args": ["--disable-accelerated-2d-canvas"]},
     })
     return webdriver.Remote(APPIUM, options=options), "Chrome on Android (emulator)", "browser"
 
