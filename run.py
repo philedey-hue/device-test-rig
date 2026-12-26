@@ -129,11 +129,7 @@ def main():
     failed = False
 
     def settle(shot):
-        if target == "mac-safari":  # its screenshots can come out blank: bring Safari forward, and capture the screen too
-            subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'], timeout=60, check=False)
         time.sleep(wait)
-        if target == "mac-safari":
-            subprocess.run(["screencapture", "-x", str(out / (shot + "-screen.png"))], timeout=60, check=False)
         driver.save_screenshot(str(out / (shot + ".png")))
         summary.append("%s: page area %s" % (shot, driver.execute_script("return innerWidth + 'x' + innerHeight;")))
         console.extend(driver.execute_script("const x = window.__rig || []; window.__rig = window.__rig && []; return x;"))
@@ -151,14 +147,6 @@ def main():
                     break
         driver.execute_script(HOOK)
         settle("00-loaded")
-        if target == "mac-safari":  # temporary: why are the pictures blank?
-            summary.append("probe: " + driver.execute_script(
-                "const e = document.elementFromPoint(innerWidth/2, innerHeight/2); return [document.visibilityState, document.readyState,"
-                "'text ' + document.body.innerText.length, 'middle ' + (e ? e.tagName + ' opacity ' + getComputedStyle(e).opacity : 'none'),"
-                "'body opacity ' + getComputedStyle(document.body).opacity, 'bg ' + getComputedStyle(document.body).backgroundColor, 'height ' + document.body.scrollHeight].join(', ');"))
-            driver.execute_script("scrollBy(0, 300);")
-            settle("00-scrolled")
-            driver.execute_script("scrollTo(0, 0);")
         for number, tap in enumerate(taps, 1):
             driver.execute_script(HOOK)
             if tap.startswith("css="):
