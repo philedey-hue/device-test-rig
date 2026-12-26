@@ -129,7 +129,11 @@ def main():
     failed = False
 
     def settle(shot):
+        if target == "mac-safari":  # its screenshots can come out blank: bring Safari forward, and capture the screen too
+            subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'], timeout=60, check=False)
         time.sleep(wait)
+        if target == "mac-safari":
+            subprocess.run(["screencapture", "-x", str(out / (shot + "-screen.png"))], timeout=60, check=False)
         driver.save_screenshot(str(out / (shot + ".png")))
         summary.append("%s: page area %s" % (shot, driver.execute_script("return innerWidth + 'x' + innerHeight;")))
         console.extend(driver.execute_script("const x = window.__rig || []; window.__rig = window.__rig && []; return x;"))
