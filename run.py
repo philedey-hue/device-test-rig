@@ -73,7 +73,7 @@ def make_driver(target):
         options = webdriver.SafariOptions()
         options.page_load_strategy = "none"  # a page with live audio may never "finish loading" (26 Dec 2026)
         driver = webdriver.Safari(options=options)
-        driver.set_window_size(1280, 900)
+        driver.set_window_rect(0, 0, 1024, 700)  # the runner screen is only 1024x768 (26 Dec 2026)
         return driver, "Safari on macOS", None
 
     from appium import webdriver
@@ -151,6 +151,14 @@ def main():
                     break
         driver.execute_script(HOOK)
         settle("00-loaded")
+        if target == "mac-safari":  # temporary: why are the pictures blank?
+            summary.append("probe: " + driver.execute_script(
+                "const e = document.elementFromPoint(innerWidth/2, innerHeight/2); return [document.visibilityState, document.readyState,"
+                "'text ' + document.body.innerText.length, 'middle ' + (e ? e.tagName + ' opacity ' + getComputedStyle(e).opacity : 'none'),"
+                "'body opacity ' + getComputedStyle(document.body).opacity, 'bg ' + getComputedStyle(document.body).backgroundColor, 'height ' + document.body.scrollHeight].join(', ');"))
+            driver.execute_script("scrollBy(0, 300);")
+            settle("00-scrolled")
+            driver.execute_script("scrollTo(0, 0);")
         for number, tap in enumerate(taps, 1):
             driver.execute_script(HOOK)
             if tap.startswith("css="):
