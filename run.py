@@ -70,7 +70,9 @@ def wait_for_appium():
 def make_driver(target):
     if target == "mac-safari":
         from selenium import webdriver
-        driver = webdriver.Safari()
+        options = webdriver.SafariOptions()
+        options.page_load_strategy = "none"  # a page with live audio may never "finish loading" (26 Dec 2026)
+        driver = webdriver.Safari(options=options)
         driver.set_window_size(1280, 900)
         return driver, "Safari on macOS", None
 
@@ -138,6 +140,11 @@ def main():
         elif way == "landscape":
             driver.orientation = "LANDSCAPE"
         driver.get(url)
+        if target == "mac-safari":  # get() returns at once: wait for the page itself to be there
+            for _ in range(60):
+                time.sleep(1)
+                if driver.execute_script("return location.href !== 'about:blank' && document.readyState !== 'loading';"):
+                    break
         driver.execute_script(HOOK)
         settle("00-loaded")
         for number, tap in enumerate(taps, 1):
