@@ -22,6 +22,11 @@ on:
         type: choice
         options: [all, apple, android]
         default: all
+      orientation:
+        description: Which way up (phones and tablets). Both = upright, then turned with the page still open
+        type: choice
+        options: [portrait, landscape, both]
+        default: portrait
 
 permissions:
   contents: read
@@ -30,6 +35,7 @@ env:
   URL: ${{ inputs.url }}
   TAPS: ${{ inputs.taps }}
   WAIT: ${{ inputs.wait }}
+  ORIENTATION: ${{ inputs.orientation }}
 
 jobs:
   apple:

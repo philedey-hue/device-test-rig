@@ -12,11 +12,11 @@ Devices: iPhone and iPad Safari (simulators), Safari on macOS, Chrome on Android
     gh run watch
     gh run download
 
-Inputs: `url`, `taps` (link or button text separated by `|`, or `css=selector`), `wait` (seconds before each screenshot), `targets` (`all`, `apple`, `android`).
+Inputs: `url`, `taps` (link or button text separated by `|`, or `css=selector`), `wait` (seconds before each screenshot), `targets` (`all`, `apple`, `android`), `orientation` (`portrait`, `landscape`, or `both`: upright, then turned with the page still open; phones and tablets only).
 
 ## Read the results
 
-One folder per device: `00-loaded.png`, one screenshot after each tap, `console.txt`, `summary.txt` (OK or FAIL for each tap).
+One folder per device: `00-loaded.png`, one screenshot after each tap, a last `NN-landscape.png` with `both`, `console.txt`, `summary.txt` (OK or FAIL for each tap).
 
 ## Limits
 

@@ -114,6 +114,7 @@ def main():
     url = os.environ["URL"].strip()
     taps = [t.strip() for t in os.environ.get("TAPS", "").split("|") if t.strip()]
     wait = min(max(int(os.environ.get("WAIT") or 10), 1), 60)
+    way = os.environ.get("ORIENTATION") or "portrait"
     check_url(url)
 
     out = Path("out") / target
@@ -126,9 +127,14 @@ def main():
     def settle(shot):
         time.sleep(wait)
         driver.save_screenshot(str(out / (shot + ".png")))
+        summary.append("%s: page area %s" % (shot, driver.execute_script("return innerWidth + 'x' + innerHeight;")))
         console.extend(driver.execute_script("const x = window.__rig || []; window.__rig = window.__rig && []; return x;"))
 
     try:
+        if way != "portrait" and target == "mac-safari":
+            summary.append("Mac Safari cannot be turned: desktop window used.")
+        elif way == "landscape":
+            driver.orientation = "LANDSCAPE"
         driver.get(url)
         driver.execute_script(HOOK)
         settle("00-loaded")
@@ -146,6 +152,10 @@ def main():
                 element.click()
                 summary.append("Tap %d OK: '%s'" % (number, tap))
             settle("%02d-after-tap" % number)
+        if way == "both" and target != "mac-safari":
+            driver.orientation = "LANDSCAPE"
+            driver.execute_script(HOOK)
+            settle("%02d-landscape" % (len(taps) + 1))
     except Exception as error:  # keep whatever was captured, and say what broke
         summary.append("FAIL: %s: %s" % (type(error).__name__, str(error).split("\n")[0]))
         failed = True
