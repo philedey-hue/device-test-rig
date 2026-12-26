@@ -34,7 +34,8 @@ env:
 jobs:
   apple:
     if: inputs.targets != 'android'
-    runs-on: macos-latest
+    # The iPad was never given a macos-latest machine (3 tries, 25-26 Dec 2026), so it asks for the previous image.
+    runs-on: ${{ matrix.target == 'ipad' && 'macos-15' || 'macos-latest' }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
